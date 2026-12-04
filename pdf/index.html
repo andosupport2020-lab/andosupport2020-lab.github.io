@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDF結合・分割 | 無料ツール置き場</title>
+<meta name="description" content="PDFの結合と分割がブラウザだけでできる無料ツール。ファイルはサーバーに送信されないので、仕事の書類でも安心。登録不要。">
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --text:#1a1a2e; --muted:#6b7280; --accent:#2563eb; --accent2:#1d4ed8; --border:#e5e7eb; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  header { background:var(--card); border-bottom:1px solid var(--border); padding:14px 20px; }
+  header .logo { font-weight:800; font-size:18px; }
+  header .logo span { color:var(--accent); }
+  header a { color:inherit; text-decoration:none; }
+  main { max-width:860px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:24px; margin-bottom:6px; }
+  .sub { color:var(--muted); font-size:14px; margin-bottom:20px; }
+  .tabs { display:flex; gap:8px; margin-bottom:16px; }
+  .tab { padding:9px 18px; border-radius:9px; border:1px solid var(--border); background:#fff; font-weight:700; font-size:14px; cursor:pointer; }
+  .tab.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .drop { background:var(--card); border:2px dashed var(--border); border-radius:14px; padding:30px 16px; text-align:center; cursor:pointer; }
+  .drop:hover, .drop.over { border-color:var(--accent); background:#eff6ff; }
+  .panel { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; margin-top:16px; }
+  .item { display:flex; gap:10px; align-items:center; padding:8px 0; border-bottom:1px solid var(--border); font-size:14px; }
+  .item:last-child { border-bottom:none; }
+  .item .name { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:600; }
+  .mini { border:1px solid var(--border); background:#fff; border-radius:7px; padding:4px 10px; font-size:12px; cursor:pointer; }
+  .btn { display:inline-block; background:var(--accent); color:#fff; border:none; padding:10px 18px; border-radius:9px; font-size:14px; font-weight:700; cursor:pointer; margin-top:12px; text-decoration:none; }
+  .btn:hover { background:var(--accent2); }
+  .btn:disabled { opacity:.45; cursor:default; }
+  input[type=text] { padding:9px 12px; border:1px solid var(--border); border-radius:8px; font-size:14px; width:220px; }
+  label { font-size:13px; color:var(--muted); }
+  .adslot { margin:22px 0; border:1px solid var(--border); border-radius:12px; background:#fff; min-height:90px; display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:12px; }
+  footer { text-align:center; color:var(--muted); font-size:12px; padding:20px; }
+  .msg { font-size:13px; margin-top:10px; }
+</style>
+</head>
+<body>
+<header><div class="logo"><a href="../">無料ツール<span>置き場</span></a></div></header>
+<main>
+  <h1>PDF結合・分割</h1>
+  <p class="sub">PDFの結合と、ページ指定での分割・抽出ができます。<b>ファイルはサーバーに送信されません。</b>すべての処理はブラウザの中で完結します。</p>
+
+  <div class="tabs">
+    <button class="tab on" id="tabMerge">結合する</button>
+    <button class="tab" id="tabSplit">分割・抽出する</button>
+  </div>
+
+  <div id="mergeBox">
+    <div class="drop" id="dropM">
+      <div style="font-weight:700">PDFをドラッグ＆ドロップ（複数OK）</div>
+      <div style="color:var(--muted);font-size:13px">またはクリックして選択。上から順に結合されます</div>
+      <input type="file" id="fileM" accept="application/pdf" multiple hidden>
+    </div>
+    <div class="panel" id="listPanel" style="display:none">
+      <div id="list"></div>
+      <button class="btn" id="doMerge">結合してダウンロード</button>
+      <div class="msg" id="msgM"></div>
+    </div>
+  </div>
+
+  <div id="splitBox" style="display:none">
+    <div class="drop" id="dropS">
+      <div style="font-weight:700">PDFを1つドラッグ＆ドロップ</div>
+      <div style="color:var(--muted);font-size:13px">またはクリックして選択</div>
+      <input type="file" id="fileS" accept="application/pdf" hidden>
+    </div>
+    <div class="panel" id="splitPanel" style="display:none">
+      <div id="splitInfo" style="font-size:14px;font-weight:600;margin-bottom:8px"></div>
+      <label>抽出するページ（例：1-3,5,8）</label><br>
+      <input type="text" id="range" placeholder="1-3,5">
+      <div>
+        <button class="btn" id="doExtract">指定ページを抽出してダウンロード</button>
+        <button class="btn" id="doSplitAll" style="background:#059669">全ページを1枚ずつ分割（zip）</button>
+      </div>
+      <div class="msg" id="msgS"></div>
+    </div>
+  </div>
+
+  <div class="adslot" style="flex-direction:column;gap:6px;padding:10px">
+<div style="font-size:11px;color:#9ca3af">広告（PR）</div>
+<a href="https://px.a8.net/svt/ejp?a8mat=4BIJFV+54KNKI+3JTE+ZR2VL" rel="nofollow">
+<img border="0" width="300" height="250" alt="" src="https://www29.a8.net/svt/bgt?aid=261205483310&wid=013&eno=01&mid=s00000016565006005000&mc=1"></a>
+<img border="0" width="1" height="1" src="https://www11.a8.net/0.gif?a8mat=4BIJFV+54KNKI+3JTE+ZR2VL" alt="">
+</div>
+</main>
+<footer>無料ツール置き場</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+const { PDFDocument } = PDFLib;
+const tabM = document.getElementById('tabMerge'), tabS = document.getElementById('tabSplit');
+tabM.onclick = () => { tabM.classList.add('on'); tabS.classList.remove('on'); document.getElementById('mergeBox').style.display='block'; document.getElementById('splitBox').style.display='none'; };
+tabS.onclick = () => { tabS.classList.add('on'); tabM.classList.remove('on'); document.getElementById('splitBox').style.display='block'; document.getElementById('mergeBox').style.display='none'; };
+
+// ---- 結合 ----
+let mfiles = [];
+const dropM = document.getElementById('dropM'), fileM = document.getElementById('fileM');
+dropM.onclick = () => fileM.click();
+dropM.ondragover = e => { e.preventDefault(); dropM.classList.add('over'); };
+dropM.ondragleave = () => dropM.classList.remove('over');
+dropM.ondrop = e => { e.preventDefault(); dropM.classList.remove('over'); addMerge(e.dataTransfer.files); };
+fileM.onchange = () => { addMerge(fileM.files); fileM.value=''; };
+function addMerge(fl){ for(const f of fl){ if(f.type==='application/pdf') mfiles.push(f); } renderMerge(); }
+function renderMerge(){
+  const panel = document.getElementById('listPanel');
+  panel.style.display = mfiles.length ? 'block' : 'none';
+  const list = document.getElementById('list'); list.innerHTML = '';
+  mfiles.forEach((f, i) => {
+    const div = document.createElement('div'); div.className = 'item';
+    div.innerHTML = '<span class="name">' + (i+1) + '. ' + f.name + '</span>';
+    const up = document.createElement('button'); up.className='mini'; up.textContent='↑';
+    up.onclick = () => { if(i>0){ [mfiles[i-1],mfiles[i]]=[mfiles[i],mfiles[i-1]]; renderMerge(); } };
+    const dn = document.createElement('button'); dn.className='mini'; dn.textContent='↓';
+    dn.onclick = () => { if(i<mfiles.length-1){ [mfiles[i+1],mfiles[i]]=[mfiles[i],mfiles[i+1]]; renderMerge(); } };
+    const rm = document.createElement('button'); rm.className='mini'; rm.textContent='削除';
+    rm.onclick = () => { mfiles.splice(i,1); renderMerge(); };
+    div.append(up, dn, rm); list.appendChild(div);
+  });
+}
+document.getElementById('doMerge').onclick = async () => {
+  const msg = document.getElementById('msgM'); msg.textContent = '処理中…';
+  try {
+    const out = await PDFDocument.create();
+    for(const f of mfiles){
+      const src = await PDFDocument.load(await f.arrayBuffer());
+      const pages = await out.copyPages(src, src.getPageIndices());
+      pages.forEach(p => out.addPage(p));
+    }
+    const bytes = await out.save();
+    download(new Blob([bytes], {type:'application/pdf'}), 'merged.pdf');
+    msg.textContent = '結合が完了しました（' + out.getPageCount() + 'ページ）。';
+  } catch(e){ msg.textContent = 'エラー：このPDFは処理できませんでした（暗号化されている可能性があります）。'; }
+};
+
+// ---- 分割 ----
+let sfile = null, sdoc = null;
+const dropS = document.getElementById('dropS'), fileS = document.getElementById('fileS');
+dropS.onclick = () => fileS.click();
+dropS.ondragover = e => { e.preventDefault(); dropS.classList.add('over'); };
+dropS.ondragleave = () => dropS.classList.remove('over');
+dropS.ondrop = e => { e.preventDefault(); dropS.classList.remove('over'); if(e.dataTransfer.files[0]) setSplit(e.dataTransfer.files[0]); };
+fileS.onchange = () => { if(fileS.files[0]) setSplit(fileS.files[0]); fileS.value=''; };
+async function setSplit(f){
+  sfile = f;
+  try {
+    sdoc = await PDFDocument.load(await f.arrayBuffer());
+    document.getElementById('splitPanel').style.display = 'block';
+    document.getElementById('splitInfo').textContent = f.name + '（全' + sdoc.getPageCount() + 'ページ）';
+    document.getElementById('msgS').textContent = '';
+  } catch(e){ document.getElementById('msgS').textContent = 'このPDFは読み込めませんでした。'; }
+}
+function parseRange(str, max){
+  const set = new Set();
+  for(const part of str.split(',')){
+    const p = part.trim(); if(!p) continue;
+    if(p.includes('-')){ const [a,b] = p.split('-').map(Number); for(let i=a;i<=b;i++) if(i>=1&&i<=max) set.add(i); }
+    else { const n = Number(p); if(n>=1&&n<=max) set.add(n); }
+  }
+  return [...set].sort((a,b)=>a-b);
+}
+document.getElementById('doExtract').onclick = async () => {
+  if(!sdoc) return;
+  const pages = parseRange(document.getElementById('range').value, sdoc.getPageCount());
+  const msg = document.getElementById('msgS');
+  if(!pages.length){ msg.textContent = 'ページ指定が空か、範囲外です。'; return; }
+  const out = await PDFDocument.create();
+  const copied = await out.copyPages(sdoc, pages.map(n=>n-1));
+  copied.forEach(p => out.addPage(p));
+  download(new Blob([await out.save()], {type:'application/pdf'}), 'extracted.pdf');
+  msg.textContent = pages.length + 'ページを抽出しました。';
+};
+document.getElementById('doSplitAll').onclick = async () => {
+  if(!sdoc) return;
+  const msg = document.getElementById('msgS'); msg.textContent = '処理中…';
+  const zip = new JSZip();
+  const total = sdoc.getPageCount();
+  for(let i=0;i<total;i++){
+    const out = await PDFDocument.create();
+    const [p] = await out.copyPages(sdoc, [i]);
+    out.addPage(p);
+    zip.file('page_' + String(i+1).padStart(3,'0') + '.pdf', await out.save());
+  }
+  const blob = await zip.generateAsync({type:'blob'});
+  download(blob, 'split_pages.zip');
+  msg.textContent = total + 'ページに分割しました。';
+};
+function download(blob, name){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+}
+</script>
+</body>
+</html>

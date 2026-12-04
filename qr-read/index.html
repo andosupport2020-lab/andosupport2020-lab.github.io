@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QRコード読み取り | 無料ツール置き場</title>
+<meta name="description" content="QRコードの画像をアップすると中身のURLやテキストを表示する無料ツール。画像はサーバーに送信されません。">
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --text:#1a1a2e; --muted:#6b7280; --accent:#2563eb; --accent2:#1d4ed8; --border:#e5e7eb; --ok:#059669; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  header { background:var(--card); border-bottom:1px solid var(--border); padding:14px 20px; }
+  header .logo { font-weight:800; font-size:18px; }
+  header .logo span { color:var(--accent); }
+  header a { color:inherit; text-decoration:none; }
+  main { max-width:860px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:24px; margin-bottom:6px; }
+  .sub { color:var(--muted); font-size:14px; margin-bottom:20px; }
+  .drop { background:var(--card); border:2px dashed var(--border); border-radius:14px; padding:34px 16px; text-align:center; cursor:pointer; }
+  .drop:hover, .drop.over { border-color:var(--accent); background:#eff6ff; }
+  .panel { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; margin-top:16px; }
+  .result { font-size:16px; word-break:break-all; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:12px; }
+  .btn { display:inline-block; background:var(--accent); color:#fff; border:none; padding:9px 16px; border-radius:9px; font-size:14px; font-weight:700; cursor:pointer; text-decoration:none; margin-top:10px; margin-right:8px; }
+  .btn:hover { background:var(--accent2); }
+  .btn.sub2 { background:#eef2ff; color:var(--accent); }
+  .adslot { margin:22px 0; border:1px solid var(--border); border-radius:12px; background:#fff; min-height:90px; display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:12px; }
+  footer { text-align:center; color:var(--muted); font-size:12px; padding:20px; }
+</style>
+</head>
+<body>
+<header><div class="logo"><a href="../">無料ツール<span>置き場</span></a></div></header>
+<main>
+  <h1>QRコード読み取り</h1>
+  <p class="sub">QRコードの画像（スクショや写真）をアップすると、中身のURLやテキストを表示します。<b>画像はサーバーに送信されません。</b>クリップボードから貼り付け（Ctrl+V）もできます。</p>
+  <div class="drop" id="drop">
+    <div style="font-size:17px;font-weight:700">QRコード画像をドラッグ＆ドロップ</div>
+    <div style="color:var(--muted);font-size:13px">またはクリックして選択 / Ctrl+Vで貼り付け</div>
+    <input type="file" id="file" accept="image/*" hidden>
+  </div>
+  <div class="panel" id="panel" style="display:none">
+    <div id="content"></div>
+  </div>
+  <div class="adslot" style="flex-direction:column;gap:6px;padding:10px">
+<div style="font-size:11px;color:#9ca3af">広告（PR）</div>
+<a href="https://px.a8.net/svt/ejp?a8mat=4BIJFV+54KNKI+3JTE+ZR2VL" rel="nofollow">
+<img border="0" width="300" height="250" alt="" src="https://www29.a8.net/svt/bgt?aid=261205483310&wid=013&eno=01&mid=s00000016565006005000&mc=1"></a>
+<img border="0" width="1" height="1" src="https://www11.a8.net/0.gif?a8mat=4BIJFV+54KNKI+3JTE+ZR2VL" alt="">
+</div>
+  <p class="sub">QRコードを作りたい場合は <a href="../qr/">QRコード作成</a> をどうぞ。</p>
+</main>
+<footer>無料ツール置き場</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
+<script>
+const drop = document.getElementById('drop'), fileInput = document.getElementById('file');
+const panel = document.getElementById('panel'), content = document.getElementById('content');
+drop.onclick = () => fileInput.click();
+drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+drop.ondragleave = () => drop.classList.remove('over');
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); if(e.dataTransfer.files[0]) read(e.dataTransfer.files[0]); };
+fileInput.onchange = () => { if(fileInput.files[0]) read(fileInput.files[0]); fileInput.value=''; };
+document.addEventListener('paste', e => {
+  const item = [...(e.clipboardData || {}).items || []].find(i => i.type.startsWith('image/'));
+  if(item) read(item.getAsFile());
+});
+function read(file){
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas');
+    c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const ctx = c.getContext('2d');
+    ctx.drawImage(img, 0, 0);
+    const data = ctx.getImageData(0, 0, c.width, c.height);
+    const code = jsQR(data.data, data.width, data.height);
+    panel.style.display = 'block';
+    if(code && code.data){
+      const isUrl = /^https?:\/\//i.test(code.data);
+      content.innerHTML = '';
+      const r = document.createElement('div'); r.className = 'result'; r.textContent = code.data;
+      content.appendChild(r);
+      if(isUrl){
+        const a = document.createElement('a'); a.className='btn'; a.textContent='リンクを開く'; a.href = code.data; a.target='_blank'; a.rel='noopener';
+        content.appendChild(a);
+      }
+      const cp = document.createElement('button'); cp.className='btn sub2'; cp.textContent='内容をコピー';
+      cp.onclick = () => { navigator.clipboard.writeText(code.data); cp.textContent='コピーしました'; setTimeout(()=>cp.textContent='内容をコピー',1500); };
+      content.appendChild(cp);
+    } else {
+      content.innerHTML = '<p style="font-size:14px">QRコードが見つかりませんでした。画像がぼやけている場合は、明るい場所で撮り直した画像で試してください。</p>';
+    }
+    URL.revokeObjectURL(img.src);
+  };
+  img.src = URL.createObjectURL(file);
+}
+</script>
+</body>
+</html>

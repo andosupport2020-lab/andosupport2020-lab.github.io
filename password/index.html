@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>パスワード生成 | 無料ツール置き場</title>
+<meta name="description" content="強力なパスワードを一括生成する無料ツール。暗号乱数を使用し、生成はブラウザの中だけ。サーバーに送信されません。">
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --text:#1a1a2e; --muted:#6b7280; --accent:#2563eb; --accent2:#1d4ed8; --border:#e5e7eb; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  header { background:var(--card); border-bottom:1px solid var(--border); padding:14px 20px; }
+  header .logo { font-weight:800; font-size:18px; }
+  header .logo span { color:var(--accent); }
+  header a { color:inherit; text-decoration:none; }
+  main { max-width:860px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:24px; margin-bottom:6px; }
+  .sub { color:var(--muted); font-size:14px; margin-bottom:20px; }
+  .panel { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; }
+  label { font-size:13px; color:var(--muted); display:block; margin-bottom:4px; }
+  .row { display:flex; flex-wrap:wrap; gap:16px; align-items:end; }
+  input[type=number] { padding:8px 10px; border:1px solid var(--border); border-radius:8px; font-size:14px; width:90px; }
+  input[type=range] { width:170px; }
+  .checks { display:flex; gap:14px; flex-wrap:wrap; font-size:14px; }
+  .checks label { color:var(--text); display:inline; }
+  .btn { display:inline-block; background:var(--accent); color:#fff; border:none; padding:10px 18px; border-radius:9px; font-size:14px; font-weight:700; cursor:pointer; }
+  .btn:hover { background:var(--accent2); }
+  .btn.sub2 { background:#eef2ff; color:var(--accent); padding:6px 12px; font-size:12px; }
+  .pw { display:flex; gap:10px; align-items:center; background:#f9fafb; border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-top:10px; }
+  .pw code { flex:1; font-size:16px; word-break:break-all; }
+  .adslot { margin:22px 0; border:1px solid var(--border); border-radius:12px; background:#fff; min-height:90px; display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:12px; }
+  footer { text-align:center; color:var(--muted); font-size:12px; padding:20px; }
+</style>
+</head>
+<body>
+<header><div class="logo"><a href="../">無料ツール<span>置き場</span></a></div></header>
+<main>
+  <h1>パスワード生成</h1>
+  <p class="sub">暗号学的に安全な乱数（crypto.getRandomValues）で強力なパスワードを生成します。<b>生成はブラウザの中だけで行われ、サーバーに送信されません。</b></p>
+  <div class="panel">
+    <div class="row">
+      <div><label>長さ <b id="lenVal">16</b> 文字</label><input type="range" id="len" min="4" max="64" value="16"></div>
+      <div><label>生成する個数</label><input type="number" id="count" min="1" max="50" value="5"></div>
+    </div>
+    <div style="margin-top:14px"><label>使う文字</label>
+      <div class="checks">
+        <label><input type="checkbox" id="cLower" checked> 小文字 (abc)</label>
+        <label><input type="checkbox" id="cUpper" checked> 大文字 (ABC)</label>
+        <label><input type="checkbox" id="cDigit" checked> 数字 (123)</label>
+        <label><input type="checkbox" id="cSymbol" checked> 記号 (!@#)</label>
+        <label><input type="checkbox" id="cNoAmb"> 紛らわしい文字を除く (0O1lI)</label>
+      </div>
+    </div>
+    <div style="margin-top:16px"><button class="btn" id="gen">生成する</button></div>
+    <div id="out"></div>
+  </div>
+  <div class="adslot" style="flex-direction:column;gap:6px;padding:10px">
+<div style="font-size:11px;color:#9ca3af">広告（PR）</div>
+<a href="https://px.a8.net/svt/ejp?a8mat=4BIJFV+54KNKI+3JTE+ZR2VL" rel="nofollow">
+<img border="0" width="300" height="250" alt="" src="https://www29.a8.net/svt/bgt?aid=261205483310&wid=013&eno=01&mid=s00000016565006005000&mc=1"></a>
+<img border="0" width="1" height="1" src="https://www11.a8.net/0.gif?a8mat=4BIJFV+54KNKI+3JTE+ZR2VL" alt="">
+</div>
+  <p class="sub">同じパスワードの使い回しは一番危険です。サービスごとに別のパスワードを使い、パスワード管理アプリに保存するのがおすすめです。</p>
+</main>
+<footer>無料ツール置き場</footer>
+<script>
+const lenEl = document.getElementById('len');
+lenEl.addEventListener('input', () => document.getElementById('lenVal').textContent = lenEl.value);
+function generate(){
+  let chars = '';
+  if(document.getElementById('cLower').checked) chars += 'abcdefghijklmnopqrstuvwxyz';
+  if(document.getElementById('cUpper').checked) chars += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  if(document.getElementById('cDigit').checked) chars += '0123456789';
+  if(document.getElementById('cSymbol').checked) chars += '!@#$%^&*()-_=+[]{};:,.<>?';
+  if(document.getElementById('cNoAmb').checked) chars = chars.replace(/[0O1lI|]/g, '');
+  const out = document.getElementById('out'); out.innerHTML = '';
+  if(!chars){ out.innerHTML = '<p style="margin-top:12px;font-size:13px">文字の種類を1つ以上選んでください。</p>'; return; }
+  const len = parseInt(lenEl.value, 10);
+  const count = Math.min(50, Math.max(1, parseInt(document.getElementById('count').value, 10) || 1));
+  const buf = new Uint32Array(len);
+  for(let n=0; n<count; n++){
+    crypto.getRandomValues(buf);
+    let pw = '';
+    for(let i=0; i<len; i++) pw += chars[buf[i] % chars.length];
+    const div = document.createElement('div'); div.className = 'pw';
+    const code = document.createElement('code'); code.textContent = pw;
+    const btn = document.createElement('button'); btn.className = 'btn sub2'; btn.textContent = 'コピー';
+    btn.onclick = () => { navigator.clipboard.writeText(pw); btn.textContent = 'コピーしました'; setTimeout(()=>btn.textContent='コピー',1500); };
+    div.append(code, btn); out.appendChild(div);
+  }
+}
+document.getElementById('gen').addEventListener('click', generate);
+generate();
+</script>
+</body>
+</html>
