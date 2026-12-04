@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>画像圧縮・変換ツール | 無料ツール置き場</title>
+<meta name="description" content="画像をブラウザだけで圧縮・変換。JPEG/PNG/WebP対応、リサイズも可能。画像はサーバーに送信されません。無料・登録不要。">
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --text:#1a1a2e; --muted:#6b7280; --accent:#2563eb; --accent2:#1d4ed8; --border:#e5e7eb; --ok:#059669; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  header { background:var(--card); border-bottom:1px solid var(--border); padding:14px 20px; }
+  header .logo { font-weight:800; font-size:18px; }
+  header .logo span { color:var(--accent); }
+  main { max-width:860px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:24px; margin-bottom:6px; }
+  .sub { color:var(--muted); font-size:14px; margin-bottom:20px; }
+  .drop { background:var(--card); border:2px dashed var(--border); border-radius:14px; padding:36px 16px; text-align:center; cursor:pointer; transition:.15s; }
+  .drop:hover, .drop.over { border-color:var(--accent); background:#eff6ff; }
+  .drop .big { font-size:17px; font-weight:700; margin-bottom:4px; }
+  .drop .small { color:var(--muted); font-size:13px; }
+  .panel { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; margin-top:16px; }
+  .panel h2 { font-size:15px; margin-bottom:10px; }
+  .row { display:flex; flex-wrap:wrap; gap:14px; align-items:center; }
+  label { font-size:13px; color:var(--muted); display:block; margin-bottom:4px; }
+  select, input[type=number] { padding:8px 10px; border:1px solid var(--border); border-radius:8px; font-size:14px; background:#fff; }
+  input[type=range] { width:160px; }
+  .qval { font-weight:700; font-size:14px; }
+  .item { display:flex; gap:12px; align-items:center; padding:10px 0; border-bottom:1px solid var(--border); }
+  .item:last-child { border-bottom:none; }
+  .item img { width:56px; height:56px; object-fit:cover; border-radius:8px; border:1px solid var(--border); }
+  .item .meta { flex:1; min-width:0; }
+  .item .name { font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .item .sizes { font-size:12px; color:var(--muted); }
+  .item .sizes b { color:var(--ok); }
+  .btn { display:inline-block; background:var(--accent); color:#fff; border:none; padding:9px 16px; border-radius:9px; font-size:14px; font-weight:700; cursor:pointer; text-decoration:none; }
+  .btn:hover { background:var(--accent2); }
+  .btn.sub2 { background:#eef2ff; color:var(--accent); }
+  .btn:disabled { opacity:.45; cursor:default; }
+  .actions { margin-top:14px; display:flex; gap:10px; flex-wrap:wrap; }
+  .adslot { margin:22px 0; border:1px solid var(--border); border-radius:12px; background:#fff; min-height:90px; display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:12px; }
+  .note { font-size:13px; color:var(--muted); margin-top:18px; }
+  .note li { margin-left:18px; }
+  footer { text-align:center; color:var(--muted); font-size:12px; padding:20px; }
+</style>
+</head>
+<body>
+<header><div class="logo">無料ツール<span>置き場</span></div></header>
+<main>
+  <h1>画像圧縮・変換ツール</h1>
+  <p class="sub">画像をブラウザの中だけで圧縮・形式変換・リサイズ。<b>画像がサーバーに送信されることはありません。</b>無料・登録不要。</p>
+
+  <div class="drop" id="drop">
+    <div class="big">ここに画像をドラッグ＆ドロップ</div>
+    <div class="small">またはクリックして選択（複数OK / JPEG・PNG・WebP・GIF）</div>
+    <input type="file" id="file" accept="image/*" multiple hidden>
+  </div>
+
+  <div class="panel">
+    <h2>設定</h2>
+    <div class="row">
+      <div>
+        <label>変換後の形式</label>
+        <select id="format">
+          <option value="image/jpeg">JPEG（写真向け・軽い）</option>
+          <option value="image/webp" selected>WebP（一番軽くなりやすい）</option>
+          <option value="image/png">PNG（透過を残す）</option>
+        </select>
+      </div>
+      <div>
+        <label>画質 <span class="qval" id="qval">80</span>%</label>
+        <input type="range" id="quality" min="10" max="100" value="80">
+      </div>
+      <div>
+        <label>最大の幅（px・空欄で元のまま）</label>
+        <input type="number" id="maxw" placeholder="例：1200" min="1" style="width:120px">
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="convert" disabled>変換する</button>
+      <button class="btn sub2" id="clear" disabled>リストを消す</button>
+      <a class="btn" id="dlall" style="display:none">全部まとめてダウンロード（zip）</a>
+    </div>
+  </div>
+
+  <div class="panel" id="listPanel" style="display:none">
+    <h2>変換結果</h2>
+    <div id="list"></div>
+  </div>
+
+  <div class="adslot" id="ad1">広告枠</div>
+
+  <ul class="note">
+    <li>変換はすべてあなたの端末の中で行われます。画像が外部に送られることはありません。</li>
+    <li>PNGを選ぶと透過（透明部分）が保持されます。JPEGは透過が白になります。</li>
+    <li>スマホの写真はWebP＋画質80で、だいたい1/5〜1/10のサイズになります。</li>
+  </ul>
+</main>
+<footer>無料ツール置き場</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+const drop = document.getElementById('drop');
+const fileInput = document.getElementById('file');
+const listEl = document.getElementById('list');
+const listPanel = document.getElementById('listPanel');
+const convertBtn = document.getElementById('convert');
+const clearBtn = document.getElementById('clear');
+const dlAll = document.getElementById('dlall');
+const quality = document.getElementById('quality');
+const qval = document.getElementById('qval');
+let files = [];   // {file, url}
+let results = []; // {blob, name}
+
+quality.addEventListener('input', () => qval.textContent = quality.value);
+drop.addEventListener('click', () => fileInput.click());
+drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); addFiles(e.dataTransfer.files); });
+fileInput.addEventListener('change', () => { addFiles(fileInput.files); fileInput.value=''; });
+
+function fmt(b){ if(b<1024) return b+' B'; if(b<1048576) return (b/1024).toFixed(1)+' KB'; return (b/1048576).toFixed(2)+' MB'; }
+
+function addFiles(fl){
+  for(const f of fl){
+    if(!f.type.startsWith('image/')) continue;
+    files.push({ file:f, url:URL.createObjectURL(f) });
+  }
+  renderList(); refreshBtns();
+}
+function refreshBtns(){
+  convertBtn.disabled = files.length===0;
+  clearBtn.disabled = files.length===0;
+}
+function renderList(){
+  listPanel.style.display = files.length ? 'block' : 'none';
+  listEl.innerHTML = '';
+  files.forEach((it, i) => {
+    const r = results[i];
+    const div = document.createElement('div');
+    div.className = 'item';
+    let sizeHtml = fmt(it.file.size);
+    let dl = '';
+    if(r){
+      const pct = Math.max(0, Math.round((1 - r.blob.size/it.file.size)*100));
+      sizeHtml += ' → <b>' + fmt(r.blob.size) + '（' + pct + '%削減）</b>';
+      dl = '<a class="btn" href="' + URL.createObjectURL(r.blob) + '" download="' + r.name + '">保存</a>';
+    }
+    div.innerHTML = '<img src="' + it.url + '"><div class="meta"><div class="name">' + it.file.name + '</div><div class="sizes">' + sizeHtml + '</div></div>' + dl;
+    listEl.appendChild(div);
+  });
+  if(results.length && results.every(Boolean)){
+    dlAll.style.display = 'inline-block';
+  } else {
+    dlAll.style.display = 'none';
+  }
+}
+clearBtn.addEventListener('click', () => { files=[]; results=[]; renderList(); refreshBtns(); });
+
+convertBtn.addEventListener('click', async () => {
+  const format = document.getElementById('format').value;
+  const q = quality.value/100;
+  const maxw = parseInt(document.getElementById('maxw').value, 10) || 0;
+  const ext = format==='image/png' ? 'png' : (format==='image/webp' ? 'webp' : 'jpg');
+  results = [];
+  for(const it of files){
+    const img = await loadImg(it.url);
+    let w = img.naturalWidth, h = img.naturalHeight;
+    if(maxw && w > maxw){ h = Math.round(h * maxw / w); w = maxw; }
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const ctx = c.getContext('2d');
+    if(format==='image/jpeg'){ ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,w,h); }
+    ctx.drawImage(img, 0, 0, w, h);
+    const blob = await new Promise(res => c.toBlob(res, format, format==='image/png' ? undefined : q));
+    const base = it.file.name.replace(/\.[^.]+$/, '');
+    results.push({ blob, name: base + '_compressed.' + ext });
+    renderList();
+  }
+});
+function loadImg(url){ return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; }); }
+
+dlAll.addEventListener('click', async () => {
+  const zip = new JSZip();
+  results.forEach(r => zip.file(r.name, r.blob));
+  const blob = await zip.generateAsync({ type:'blob' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'compressed_images.zip';
+  a.click();
+});
+</script>
+</body>
+</html>
