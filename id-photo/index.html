@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>証明写真メーカー | 無料ツール置き場</title>
+<meta name="description" content="スマホの写真から証明写真を作る無料ツール。履歴書・パスポート・マイナンバー対応。L判に並べてコンビニ印刷すれば1枚数十円。写真はサーバーに送信されません。">
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --text:#1a1a2e; --muted:#6b7280; --accent:#2563eb; --accent2:#1d4ed8; --border:#e5e7eb; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  header { background:var(--card); border-bottom:1px solid var(--border); padding:14px 20px; }
+  header .logo { font-weight:800; font-size:18px; }
+  header .logo span { color:var(--accent); }
+  header a { color:inherit; text-decoration:none; }
+  main { max-width:860px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:24px; margin-bottom:6px; }
+  .sub { color:var(--muted); font-size:14px; margin-bottom:20px; }
+  .panel { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; margin-top:16px; }
+  select { padding:8px 10px; border:1px solid var(--border); border-radius:8px; font-size:14px; }
+  input[type=range] { width:200px; }
+  label { font-size:13px; color:var(--muted); display:block; margin-bottom:4px; }
+  .btn { display:inline-block; background:var(--accent); color:#fff; border:none; padding:10px 18px; border-radius:9px; font-size:14px; font-weight:700; cursor:pointer; margin-top:12px; margin-right:8px; }
+  .btn:hover { background:var(--accent2); }
+  .btn.green { background:#059669; }
+  #cropWrap { position:relative; width:300px; height:400px; margin:14px auto; overflow:hidden; background:#111; border-radius:10px; touch-action:none; display:none; }
+  #cropImg { position:absolute; left:0; top:0; user-select:none; -webkit-user-drag:none; }
+  .guide { position:absolute; inset:0; pointer-events:none; }
+  .guide .oval { position:absolute; left:50%; top:6%; width:56%; height:52%; transform:translateX(-50%); border:2px dashed rgba(255,255,255,.75); border-radius:50%; }
+  .guide .line { position:absolute; left:0; right:0; top:6%; border-top:2px dashed rgba(255,255,255,.5); }
+  .guide .chin { position:absolute; left:0; right:0; top:58%; border-top:2px dashed rgba(255,255,255,.5); }
+  .adslot { margin:22px 0; border:1px solid var(--border); border-radius:12px; background:#fff; min-height:90px; display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:12px; }
+  footer { text-align:center; color:var(--muted); font-size:12px; padding:20px; }
+  .filebtn { display:inline-block; background:var(--accent); color:#fff; padding:11px 20px; border-radius:9px; font-weight:700; cursor:pointer; font-size:15px; }
+</style>
+</head>
+<body>
+<header><div class="logo"><a href="../">無料ツール<span>置き場</span></a></div></header>
+<main>
+  <h1>証明写真メーカー</h1>
+  <p class="sub">スマホで撮った写真から証明写真を作ります。<b>写真はサーバーに送信されません。</b>L判レイアウトで保存してコンビニで印刷すれば、証明写真機（約900円）よりずっと安く済みます。</p>
+
+  <div class="panel" style="text-align:center">
+    <label class="filebtn">写真を選ぶ<input type="file" id="file" accept="image/*" hidden></label>
+    <div style="margin-top:14px">
+      <label>サイズ規格</label>
+      <select id="spec">
+        <option value="30x40">履歴書・免許など（30×40mm）</option>
+        <option value="35x45">パスポート・マイナンバー（35×45mm）</option>
+        <option value="24x30">小型（24×30mm）</option>
+      </select>
+    </div>
+    <div id="cropWrap">
+      <img id="cropImg" alt="">
+      <div class="guide"><div class="line"></div><div class="oval"></div><div class="chin"></div></div>
+    </div>
+    <div id="controls" style="display:none">
+      <label>拡大・縮小</label>
+      <input type="range" id="zoom" min="10" max="400" value="100">
+      <p style="font-size:12px;color:var(--muted)">写真はドラッグで位置調整できます。頭のてっぺんを上の線、顔を楕円に合わせてください。</p>
+      <button class="btn" id="dlSingle">1枚だけ保存（300dpi）</button>
+      <button class="btn green" id="dlSheet">L判に並べて保存（コンビニ印刷用）</button>
+    </div>
+  </div>
+
+  <div class="adslot" style="flex-direction:column;gap:6px;padding:10px">
+<div style="font-size:11px;color:#9ca3af">広告（PR）</div>
+<a href="https://px.a8.net/svt/ejp?a8mat=4BIJFV+54KNKI+3JTE+ZR2VL" rel="nofollow">
+<img border="0" width="300" height="250" alt="" src="https://www29.a8.net/svt/bgt?aid=261205483310&wid=013&eno=01&mid=s00000016565006005000&mc=1"></a>
+<img border="0" width="1" height="1" src="https://www11.a8.net/0.gif?a8mat=4BIJFV+54KNKI+3JTE+ZR2VL" alt="">
+</div>
+  <p class="sub">背景の差し替えはできません。白っぽい壁の前で撮った写真を使うと仕上がりが良くなります。提出先の規格（顔の大きさ等）は公式の案内も確認してください。</p>
+</main>
+<footer>無料ツール置き場</footer>
+<script>
+const DPI = 300, MM = DPI/25.4;
+const wrap = document.getElementById('cropWrap');
+const img = document.getElementById('cropImg');
+const zoomEl = document.getElementById('zoom');
+let imgW = 0, imgH = 0, baseScale = 1, posX = 0, posY = 0, dragging = false, sx = 0, sy = 0;
+
+function specMM(){ const [w,h] = document.getElementById('spec').value.split('x').map(Number); return {w,h}; }
+function fitCropBox(){
+  const {w,h} = specMM();
+  const ratio = w/h;
+  let cw = 300, ch = cw/ratio;
+  if(ch > 420){ ch = 420; cw = ch*ratio; }
+  wrap.style.width = cw + 'px'; wrap.style.height = ch + 'px';
+  resetPos();
+}
+function resetPos(){
+  if(!imgW) return;
+  const cw = wrap.clientWidth, ch = wrap.clientHeight;
+  baseScale = Math.max(cw/imgW, ch/imgH);
+  applyZoom();
+}
+function applyZoom(){
+  const z = zoomEl.value/100;
+  const w = imgW * baseScale * z, h = imgH * baseScale * z;
+  img.style.width = w + 'px'; img.style.height = h + 'px';
+  clampPos();
+  img.style.left = posX + 'px'; img.style.top = posY + 'px';
+}
+function clampPos(){
+  const cw = wrap.clientWidth, ch = wrap.clientHeight;
+  const w = imgW * baseScale * (zoomEl.value/100), h = imgH * baseScale * (zoomEl.value/100);
+  posX = Math.min(0, Math.max(cw - w, posX));
+  posY = Math.min(0, Math.max(ch - h, posY));
+}
+document.getElementById('file').addEventListener('change', e => {
+  const f = e.target.files[0]; if(!f) return;
+  img.onload = () => { imgW = img.naturalWidth; imgH = img.naturalHeight; wrap.style.display='block'; document.getElementById('controls').style.display='block'; fitCropBox(); };
+  img.src = URL.createObjectURL(f);
+});
+document.getElementById('spec').addEventListener('change', fitCropBox);
+zoomEl.addEventListener('input', applyZoom);
+wrap.addEventListener('pointerdown', e => { dragging = true; sx = e.clientX - posX; sy = e.clientY - posY; wrap.setPointerCapture(e.pointerId); });
+wrap.addEventListener('pointermove', e => { if(!dragging) return; posX = e.clientX - sx; posY = e.clientY - sy; clampPos(); img.style.left = posX+'px'; img.style.top = posY+'px'; });
+wrap.addEventListener('pointerup', () => dragging = false);
+
+function renderSingle(){
+  const {w,h} = specMM();
+  const tw = Math.round(w*MM), th = Math.round(h*MM);
+  const c = document.createElement('canvas'); c.width = tw; c.height = th;
+  const ctx = c.getContext('2d');
+  const cw = wrap.clientWidth, ch = wrap.clientHeight;
+  const scaleOut = tw/cw;
+  const dispW = imgW * baseScale * (zoomEl.value/100), dispH = imgH * baseScale * (zoomEl.value/100);
+  ctx.drawImage(img, posX*scaleOut, posY*scaleOut, dispW*scaleOut, dispH*scaleOut);
+  return c;
+}
+document.getElementById('dlSingle').addEventListener('click', () => {
+  const c = renderSingle();
+  const a = document.createElement('a'); a.href = c.toDataURL('image/jpeg', 0.95); a.download = 'id_photo.jpg'; a.click();
+});
+document.getElementById('dlSheet').addEventListener('click', () => {
+  const {w,h} = specMM();
+  const single = renderSingle();
+  const LW = Math.round(89*MM), LH = Math.round(127*MM); // L判
+  const pw = Math.round(w*MM), ph = Math.round(h*MM);
+  const cols = Math.floor((LW - 20) / (pw + 8));
+  const rows = Math.floor((LH - 20) / (ph + 8));
+  const sheet = document.createElement('canvas'); sheet.width = LW; sheet.height = LH;
+  const ctx = sheet.getContext('2d');
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,LW,LH);
+  const totalW = cols*pw + (cols-1)*8, totalH = rows*ph + (rows-1)*8;
+  const ox = (LW-totalW)/2, oy = (LH-totalH)/2;
+  ctx.strokeStyle = '#cccccc'; ctx.lineWidth = 1;
+  for(let r=0;r<rows;r++) for(let cI=0;cI<cols;cI++){
+    const x = ox + cI*(pw+8), y = oy + r*(ph+8);
+    ctx.drawImage(single, x, y);
+    ctx.strokeRect(x+0.5, y+0.5, pw-1, ph-1);
+  }
+  const a = document.createElement('a'); a.href = sheet.toDataURL('image/jpeg', 0.95); a.download = 'id_photo_L.jpg'; a.click();
+});
+</script>
+</body>
+</html>
