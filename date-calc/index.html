@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>年齢計算・日数計算 | 無料ツール置き場</title>
+<meta name="description" content="生年月日から年齢を計算、日付と日付の間の日数計算、日付の加減算ができる無料ツール。ブラウザ内処理で安全。">
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --text:#1a1a2e; --muted:#6b7280; --accent:#2563eb; --border:#e5e7eb; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  header { background:var(--card); border-bottom:1px solid var(--border); padding:14px 20px; }
+  header .logo { font-weight:800; font-size:18px; }
+  header .logo span { color:var(--accent); }
+  header a { color:inherit; text-decoration:none; }
+  main { max-width:860px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:24px; margin-bottom:6px; }
+  .sub { color:var(--muted); font-size:14px; margin-bottom:20px; }
+  .panel { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:16px; }
+  .panel h2 { font-size:16px; margin-bottom:10px; }
+  label { font-size:13px; color:var(--muted); display:block; margin-bottom:4px; }
+  input[type=date], input[type=number] { padding:9px 12px; border:1px solid var(--border); border-radius:8px; font-size:15px; }
+  input[type=number] { width:110px; }
+  .row { display:flex; gap:14px; flex-wrap:wrap; align-items:end; }
+  .out { margin-top:12px; font-size:17px; font-weight:700; }
+  .out span { color:var(--accent); }
+  .adslot { margin:22px 0; border:1px solid var(--border); border-radius:12px; background:#fff; min-height:90px; display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:12px; }
+  footer { text-align:center; color:var(--muted); font-size:12px; padding:20px; }
+</style>
+</head>
+<body>
+<header><div class="logo"><a href="../">無料ツール<span>置き場</span></a></div></header>
+<main>
+  <h1>年齢計算・日数計算</h1>
+  <p class="sub">年齢の計算、日数・期間の計算、日付の加減算がまとめてできます。</p>
+
+  <div class="panel">
+    <h2>年齢計算</h2>
+    <div class="row">
+      <div><label>生年月日</label><input type="date" id="birth"></div>
+      <div><label>基準日</label><input type="date" id="base"></div>
+    </div>
+    <div class="out" id="ageOut"></div>
+  </div>
+
+  <div class="panel">
+    <h2>日数計算（2つの日付の間）</h2>
+    <div class="row">
+      <div><label>開始日</label><input type="date" id="from"></div>
+      <div><label>終了日</label><input type="date" id="to"></div>
+    </div>
+    <div class="out" id="daysOut"></div>
+  </div>
+
+  <div class="panel">
+    <h2>日付の加減算</h2>
+    <div class="row">
+      <div><label>日付</label><input type="date" id="start"></div>
+      <div><label>日数（マイナスで過去）</label><input type="number" id="plus" value="30"></div>
+    </div>
+    <div class="out" id="plusOut"></div>
+  </div>
+
+  <div class="adslot" style="flex-direction:column;gap:6px;padding:10px">
+<div style="font-size:11px;color:#9ca3af">広告（PR）</div>
+<a href="https://px.a8.net/svt/ejp?a8mat=4BIJFV+54KNKI+3JTE+ZR2VL" rel="nofollow">
+<img border="0" width="300" height="250" alt="" src="https://www29.a8.net/svt/bgt?aid=261205483310&wid=013&eno=01&mid=s00000016565006005000&mc=1"></a>
+<img border="0" width="1" height="1" src="https://www11.a8.net/0.gif?a8mat=4BIJFV+54KNKI+3JTE+ZR2VL" alt="">
+</div>
+<div class="adslot" style="flex-direction:column;gap:6px;padding:10px">
+<div style="font-size:11px;color:#9ca3af">広告（PR）</div>
+<a href="https://px.a8.net/svt/ejp?a8mat=4BIJFV+585976+3YFI+61Z81" rel="nofollow">
+<img border="0" width="468" height="60" alt="" src="https://www22.a8.net/svt/bgt?aid=261205483316&wid=013&eno=01&mid=s00000018459001017000&mc=1"></a>
+<img border="0" width="1" height="1" src="https://www16.a8.net/0.gif?a8mat=4BIJFV+585976+3YFI+61Z81" alt="">
+</div>
+</main>
+<footer>無料ツール置き場</footer>
+<script>
+function todayStr(){ const d = new Date(); return d.toISOString().slice(0,10); }
+function fmtJP(d){
+  const w = ['日','月','火','水','木','金','土'][d.getDay()];
+  return d.getFullYear() + '年' + (d.getMonth()+1) + '月' + d.getDate() + '日（' + w + '）';
+}
+const birth = document.getElementById('birth'), base = document.getElementById('base');
+base.value = todayStr();
+function calcAge(){
+  if(!birth.value || !base.value){ document.getElementById('ageOut').textContent=''; return; }
+  const b = new Date(birth.value), t = new Date(base.value);
+  let age = t.getFullYear() - b.getFullYear();
+  const m = t.getMonth() - b.getMonth();
+  if(m < 0 || (m === 0 && t.getDate() < b.getDate())) age--;
+  const days = Math.floor((t - b) / 86400000);
+  const next = new Date(b); next.setFullYear(b.getFullYear() + age + 1);
+  const toNext = Math.ceil((next - t) / 86400000);
+  document.getElementById('ageOut').innerHTML = '満 <span>' + age + '歳</span>（生まれてから ' + days.toLocaleString() + '日目）／ 次の誕生日まであと ' + toNext + '日';
+}
+birth.addEventListener('input', calcAge); base.addEventListener('input', calcAge);
+
+const from = document.getElementById('from'), to = document.getElementById('to');
+from.value = todayStr(); to.value = todayStr();
+function calcDays(){
+  if(!from.value || !to.value){ return; }
+  const a = new Date(from.value), b = new Date(to.value);
+  const diff = Math.round((b - a) / 86400000);
+  document.getElementById('daysOut').innerHTML = '差は <span>' + diff.toLocaleString() + '日</span>（初日を含めると ' + (Math.abs(diff)+1).toLocaleString() + '日間）／ ' + fmtJP(a) + ' → ' + fmtJP(b);
+}
+from.addEventListener('input', calcDays); to.addEventListener('input', calcDays); calcDays();
+
+const start = document.getElementById('start'), plus = document.getElementById('plus');
+start.value = todayStr();
+function calcPlus(){
+  if(!start.value){ return; }
+  const d = new Date(start.value);
+  d.setDate(d.getDate() + (parseInt(plus.value, 10) || 0));
+  document.getElementById('plusOut').innerHTML = '<span>' + fmtJP(d) + '</span>';
+}
+start.addEventListener('input', calcPlus); plus.addEventListener('input', calcPlus); calcPlus();
+</script>
+</body>
+</html>
